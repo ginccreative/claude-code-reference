@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code · Command Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Share+Tech+Mono&family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:             #07060a;
+  --bg2:            #0d0b0f;
+  --surface:        #110f15;
+  --surface2:       #18151f;
+  --border:         #201c28;
+  --border-hover:   #352e44;
+  --text:           #b8a8cc;
+  --text-dim:       #5a5068;
+  --text-bright:    #d8ccec;
+  --cmd:            #e8b84a;
+  --cmd-bright:     #f5cc6a;
+  --accent:         #8060d0;
+  --accent-soft:    #5040a0;
+  --accent-glow:    rgba(128, 96, 208, 0.15);
+  --green:          #6ab87a;
+  --tag-slash-bg:   rgba(232, 184, 74, 0.1);
+  --tag-slash-fg:   #d4a840;
+  --tag-cli-bg:     rgba(106, 184, 122, 0.1);
+  --tag-cli-fg:     #7acf8e;
+  --tag-key-bg:     rgba(100, 160, 230, 0.1);
+  --tag-key-fg:     #84b8e8;
+  --tag-special-bg: rgba(180, 100, 200, 0.1);
+  --tag-special-fg: #c080d8;
+  --tag-subcmd-bg:  rgba(255, 120, 80, 0.1);
+  --tag-subcmd-fg:  #f08060;
+  --tag-skill-bg:   rgba(60, 180, 180, 0.12);
+  --tag-skill-fg:   #60d0d0;
+  --tag-wf-bg:      rgba(180, 60, 220, 0.1);
+  --tag-wf-fg:      #d060f0;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Karla', sans-serif;
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0px, transparent 3px, rgba(0,0,0,0.045) 3px, rgba(0,0,0,0.045) 4px);
+  pointer-events: none; z-index: 9999;
+}
+
+.grain {
+  position: fixed; inset: -200px;
+  width: calc(100% + 400px); height: calc(100% + 400px);
+  opacity: 0.35; pointer-events: none; z-index: 9998;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+  background-repeat: repeat; background-size: 300px 300px;
+}
+
+/* ── HEADER ── */
+.site-header {
+  padding: 72px 48px 56px;
+  max-width: 1440px; margin: 0 auto; position: relative;
+}
+.site-header::after {
+  content: ''; position: absolute;
+  bottom: 0; left: 48px; right: 48px; height: 1px;
+  background: linear-gradient(to right, transparent, var(--border-hover) 30%, var(--border-hover) 70%, transparent);
+}
+.header-eyebrow {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 20px;
+  opacity: 0; animation: fadeUp 0.55s ease forwards 0.1s;
+  display: flex; align-items: center; gap: 10px;
+}
+.header-eyebrow::before {
+  content: ''; display: inline-block; width: 24px; height: 1px;
+  background: var(--accent); opacity: 0.6;
+}
+.header-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(52px, 7.5vw, 104px); font-weight: 600;
+  line-height: 0.92; color: var(--text-bright);
+  letter-spacing: -0.025em; margin-bottom: 24px;
+  opacity: 0; animation: fadeUp 0.55s ease forwards 0.2s;
+}
+.header-title em { color: var(--cmd); font-style: italic; font-weight: 300; }
+.header-meta {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp 0.55s ease forwards 0.3s;
+}
+.header-sub { font-size: 14px; color: var(--text-dim); }
+.header-badge {
+  font-family: 'Share Tech Mono', monospace; font-size: 10px;
+  background: var(--surface2); border: 1px solid var(--border-hover);
+  color: var(--cmd); padding: 4px 10px; border-radius: 2px; letter-spacing: 0.08em;
+}
+
+/* ── STARTUP MODES BANNER ── */
+.startup-banner {
+  max-width: 1440px; margin: 0 auto;
+  padding: 28px 48px 0;
+  opacity: 0; animation: fadeUp 0.55s ease forwards 0.4s;
+}
+.startup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+}
+.startup-title {
+  grid-column: 1 / -1;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.startup-title::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.startup-item {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 10px 12px; border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  transition: border-color 0.15s;
+}
+.startup-item:hover { border-color: var(--border-hover); }
+.startup-cmd {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11.5px; color: var(--cmd); letter-spacing: 0.03em;
+}
+.startup-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+
+/* ── STICKY CONTROLS ── */
+.controls {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,6,10,0.94);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 48px;
+  opacity: 0; animation: fadeDown 0.55s ease forwards 0.55s;
+}
+.controls-inner {
+  max-width: 1440px; margin: 0 auto;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.search-wrap {
+  position: relative; flex: 1; min-width: 200px; max-width: 440px;
+}
+.search-prefix {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  font-family: 'Share Tech Mono', monospace; font-size: 14px;
+  color: var(--text-dim); pointer-events: none; transition: color 0.2s; user-select: none;
+}
+.search-input {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 3px; color: var(--text-bright);
+  font-family: 'Share Tech Mono', monospace; font-size: 13px;
+  padding: 9px 14px 9px 36px; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s; letter-spacing: 0.04em;
+}
+.search-input::placeholder { color: var(--text-dim); opacity: 0.6; }
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow), 0 0 24px rgba(128,96,208,0.08);
+}
+.search-wrap:focus-within .search-prefix { color: var(--accent); }
+
+.filter-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.filter-btn {
+  background: transparent; border: 1px solid var(--border); border-radius: 2px;
+  color: var(--text-dim); font-family: 'Share Tech Mono', monospace;
+  font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 5px 11px; cursor: pointer; transition: all 0.15s ease;
+  white-space: nowrap; line-height: 1;
+}
+.filter-btn:hover { border-color: var(--border-hover); color: var(--text); }
+.filter-btn[data-filter="all"].active    { background: rgba(128,96,208,0.15); border-color: var(--accent); color: #a888f8; }
+.filter-btn[data-filter="slash"].active  { background: var(--tag-slash-bg); border-color: var(--tag-slash-fg); color: var(--tag-slash-fg); }
+.filter-btn[data-filter="subcmd"].active { background: var(--tag-subcmd-bg); border-color: var(--tag-subcmd-fg); color: var(--tag-subcmd-fg); }
+.filter-btn[data-filter="cli"].active    { background: var(--tag-cli-bg); border-color: var(--tag-cli-fg); color: var(--tag-cli-fg); }
+.filter-btn[data-filter="key"].active    { background: var(--tag-key-bg); border-color: var(--tag-key-fg); color: var(--tag-key-fg); }
+.filter-btn[data-filter="special"].active{ background: var(--tag-special-bg); border-color: var(--tag-special-fg); color: var(--tag-special-fg); }
+
+.result-count {
+  font-family: 'Share Tech Mono', monospace; font-size: 10px;
+  color: var(--text-dim); letter-spacing: 0.08em; margin-left: auto; white-space: nowrap;
+}
+
+/* ── MAIN ── */
+.main { max-width: 1440px; margin: 0 auto; padding: 40px 48px 96px; }
+
+.cat-section { margin-bottom: 56px; }
+.cat-header {
+  display: flex; align-items: baseline; gap: 12px;
+  margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.cat-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--text-bright); }
+.cat-hint { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: 0.08em; }
+.cat-count { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-dim); border: 1px solid var(--border); padding: 2px 8px; border-radius: 2px; margin-left: auto; }
+
+/* Command grid */
+.cmd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 9px; }
+
+/* Command card */
+.cmd-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
+  padding: 16px 18px; cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  position: relative; overflow: hidden;
+  opacity: 0; animation: fadeUp 0.45s ease forwards;
+}
+.cmd-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px; background: var(--border); transition: background 0.18s, box-shadow 0.18s;
+}
+.cmd-card:hover { border-color: var(--border-hover); background: var(--surface2); transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,0,0,0.5); }
+.cmd-card:hover::before { background: var(--accent-soft); }
+.cmd-card.expanded { border-color: var(--accent-soft); background: var(--surface2); box-shadow: 0 0 0 1px var(--accent-soft), 0 8px 32px rgba(0,0,0,0.5); }
+.cmd-card.expanded::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+.card-top { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
+.cmd-name { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--cmd); letter-spacing: 0.04em; line-height: 1.4; flex: 1; word-break: break-all; }
+
+.badge-row { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.cmd-tag {
+  font-family: 'Share Tech Mono', monospace; font-size: 7.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 2px; border: 1px solid; white-space: nowrap; line-height: 1.5;
+}
+.cmd-tag.slash   { background: var(--tag-slash-bg); color: var(--tag-slash-fg); border-color: rgba(212,168,64,0.25); }
+.cmd-tag.subcmd  { background: var(--tag-subcmd-bg); color: var(--tag-subcmd-fg); border-color: rgba(255,120,80,0.25); }
+.cmd-tag.cli     { background: var(--tag-cli-bg); color: var(--tag-cli-fg); border-color: rgba(122,207,142,0.25); }
+.cmd-tag.key     { background: var(--tag-key-bg); color: var(--tag-key-fg); border-color: rgba(132,184,232,0.25); }
+.cmd-tag.special { background: var(--tag-special-bg); color: var(--tag-special-fg); border-color: rgba(192,128,216,0.25); }
+.cmd-tag.skill   { background: var(--tag-skill-bg); color: var(--tag-skill-fg); border-color: rgba(60,180,180,0.25); }
+.cmd-tag.workflow{ background: var(--tag-wf-bg); color: var(--tag-wf-fg); border-color: rgba(180,60,220,0.25); }
+
+.cmd-desc { font-size: 12px; color: var(--text); line-height: 1.6; padding-right: 18px; }
+
+.expand-icon {
+  position: absolute; bottom: 12px; right: 12px;
+  width: 13px; height: 13px; border: 1px solid var(--border); border-radius: 2px;
+  display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+}
+.expand-icon::before, .expand-icon::after {
+  content: ''; position: absolute; background: var(--text-dim); transition: all 0.2s; border-radius: 1px;
+}
+.expand-icon::before { width: 5px; height: 1px; }
+.expand-icon::after  { width: 1px; height: 5px; }
+.cmd-card.expanded .expand-icon::after { opacity: 0; transform: rotate(90deg); }
+.cmd-card:hover .expand-icon { border-color: var(--border-hover); }
+.cmd-card:hover .expand-icon::before, .cmd-card:hover .expand-icon::after { background: var(--text); }
+.cmd-card.expanded .expand-icon { border-color: var(--accent-soft); }
+
+.cmd-details { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s ease; }
+.cmd-card.expanded .cmd-details { grid-template-rows: 1fr; }
+.cmd-details-inner {
+  overflow: hidden; opacity: 0; padding-top: 0;
+  transition: opacity 0.2s ease 0s, padding 0.28s ease;
+}
+.cmd-card.expanded .cmd-details-inner {
+  opacity: 1; padding-top: 14px;
+  transition: opacity 0.2s ease 0.1s, padding 0.28s ease;
+}
+.details-border { border-top: 1px solid var(--border); padding-top: 12px; margin-bottom: 12px; }
+.detail-note {
+  font-size: 11px; color: var(--text-dim); line-height: 1.65;
+  border-left: 2px solid var(--border-hover); padding-left: 10px; margin-bottom: 10px;
+}
+.detail-row { display: flex; gap: 10px; margin-bottom: 7px; font-size: 10.5px; line-height: 1.5; }
+.detail-label {
+  font-family: 'Share Tech Mono', monospace; color: var(--accent);
+  min-width: 56px; flex-shrink: 0; letter-spacing: 0.04em; font-size: 9px; padding-top: 2px;
+}
+.detail-value { color: var(--text-dim); }
+.detail-value code {
+  font-family: 'Share Tech Mono', monospace; background: var(--bg2);
+  border: 1px solid var(--border); padding: 1px 5px; border-radius: 2px;
+  font-size: 10px; color: var(--cmd); display: inline-block; margin: 1px 2px;
+}
+.card-actions { display: flex; gap: 7px; margin-top: 10px; }
+.copy-btn {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 2px;
+  color: var(--text-dim); font-family: 'Share Tech Mono', monospace;
+  font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 4px 10px; cursor: pointer; transition: all 0.15s ease;
+  display: flex; align-items: center; line-height: 1;
+}
+.copy-btn:hover { border-color: var(--accent-soft); color: var(--cmd-bright); background: rgba(128,96,208,0.1); }
+.copy-btn.copied { border-color: var(--green); color: var(--green); background: rgba(106,184,122,0.1); }
+
+.no-results { text-align: center; padding: 80px 40px; display: none; }
+.no-results.visible { display: block; }
+.no-results-glyph { font-family: 'Cormorant Garamond', serif; font-size: 72px; color: var(--border-hover); line-height: 1; margin-bottom: 16px; }
+.no-results-text { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.cmd-card.hidden { display: none; }
+.cat-section.empty { display: none; }
+
+footer {
+  max-width: 1440px; margin: 0 auto; padding: 28px 48px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.footer-left { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-style: italic; color: var(--text-dim); }
+.footer-right { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-soft); }
+::selection { background: rgba(128,96,208,0.28); color: var(--text-bright); }
+
+@media (max-width: 768px) {
+  .site-header, .startup-banner, .controls, .main, footer { padding-left: 20px; padding-right: 20px; }
+  .site-header::after { left: 20px; right: 20px; }
+  .header-title { font-size: 52px; }
+  .cmd-grid { grid-template-columns: 1fr; }
+  .result-count { display: none; }
+  .startup-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="header-eyebrow">Complete Reference · 2026</div>
+  <h1 class="header-title">Claude <em>Code</em></h1>
+  <div class="header-meta">
+    <span class="header-sub">Slash commands, CLI flags, sub-commands, shortcuts &amp; special syntax</span>
+    <span class="header-badge" id="total-badge">— commands</span>
+  </div>
+</header>
+
+<!-- Startup Modes Quick Reference -->
+<div class="startup-banner">
+  <div class="startup-grid">
+    <div class="startup-title">Startup Modes</div>
+    <div class="startup-item"><span class="startup-cmd">claude</span><span class="startup-desc">Interactive session</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude -p "query"</span><span class="startup-desc">Non-interactive, print &amp; exit</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude -w feature-name</span><span class="startup-desc">Isolated git worktree</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude --bg "task"</span><span class="startup-desc">Background agent, return immediately</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude --permission-mode plan</span><span class="startup-desc">Plan mode — read then propose changes</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude --permission-mode auto</span><span class="startup-desc">Auto mode — bypass safe operations</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude --bare -p "query"</span><span class="startup-desc">Minimal mode, skip all plugins &amp; CLAUDE.md</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude -c</span><span class="startup-desc">Continue most recent conversation</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude -r session-name</span><span class="startup-desc">Resume session by name or ID</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude --remote "task"</span><span class="startup-desc">New web session on claude.ai</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude -w pr-branch --tmux</span><span class="startup-desc">Worktree with tmux panes</span></div>
+    <div class="startup-item"><span class="startup-cmd">claude --effort max</span><span class="startup-desc">Maximum reasoning effort</span></div>
+  </div>
+</div>
+
+<div class="controls" role="search">
+  <div class="controls-inner">
+    <div class="search-wrap">
+      <span class="search-prefix" aria-hidden="true">›_</span>
+      <input type="text" class="search-input" id="search"
+        placeholder="filter commands... (press / to focus)"
+        autocomplete="off" spellcheck="false" aria-label="Search commands">
+    </div>
+    <div class="filter-row" role="group" aria-label="Filter by category">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="slash">/ Commands</button>
+      <button class="filter-btn" data-filter="subcmd">Sub-cmds</button>
+      <button class="filter-btn" data-filter="cli">CLI Flags</button>
+      <button class="filter-btn" data-filter="key">Shortcuts</button>
+      <button class="filter-btn" data-filter="special">Special</button>
+    </div>
+    <span class="result-count" id="result-count" aria-live="polite"></span>
+  </div>
+</div>
+
+<main class="main" id="main">
+  <div class="no-results" id="no-results" role="status">
+    <div class="no-results-glyph">&#8709;</div>
+    <div class="no-results-text">No commands match your query</div>
+  </div>
+</main>
+
+<footer>
+  <span class="footer-left">Claude Code &middot; Command Reference</span>
+  <span class="footer-right">Source: code.claude.com/docs &middot; Click any card to expand &middot; Press / to search</span>
+</footer>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+var COMMANDS = [
+
+  // ── SLASH COMMANDS ─────────────────────────────────────────────────────────
+  { id:'add-dir', cat:'slash', name:'/add-dir', type:'built-in',
+    desc:'Add a working directory for file access during the current session.',
+    usage:'/add-dir <path>', example:'/add-dir ../shared-utils',
+    note:'Most .claude/ configuration is not discovered from added directories. You can later resume the session from that directory.' },
+
+  { id:'agents', cat:'slash', name:'/agents', type:'built-in',
+    desc:'Manage subagent configurations and monitor parallel background sessions.',
+    usage:'/agents', example:'/agents',
+    note:'Opens the agent management panel. Set up custom subagents, monitor background sessions, and dispatch new ones.' },
+
+  { id:'autofix-pr', cat:'slash', name:'/autofix-pr', type:'built-in',
+    desc:'Spawn a web session that watches the current PR and auto-pushes fixes when CI fails or reviewers comment.',
+    usage:'/autofix-pr [prompt]', example:'/autofix-pr only fix lint errors',
+    note:'Detects open PR from your checked-out branch. Requires the gh CLI and access to Claude Code on the web.' },
+
+  { id:'background', cat:'slash', name:'/background', type:'built-in',
+    desc:'Detach the current session to run as a background agent and free your terminal.',
+    usage:'/background [prompt]', example:'/bg investigate the flaky test',
+    note:'Pass a prompt to send one final instruction before detaching. Monitor with claude agents. Alias: /bg', aliases:['/bg'] },
+
+  { id:'batch', cat:'slash', name:'/batch', type:'skill',
+    desc:'Orchestrate large-scale changes across a codebase in parallel — decomposes work into 5–30 units, each in its own worktree.',
+    usage:'/batch <instruction>', example:'/batch migrate src/ from Solid to React',
+    note:'Spawns one background subagent per unit in an isolated git worktree. Each opens a PR. Requires a git repository.' },
+
+  { id:'branch', cat:'slash', name:'/branch', type:'built-in',
+    desc:'Create a branch of the current conversation at this point to try a different direction.',
+    usage:'/branch [name]', example:'/branch try-auth-refactor',
+    note:'Switches you into the branch, preserving the original. Return to the original with /resume. For side tasks in background, use /fork.' },
+
+  { id:'btw', cat:'slash', name:'/btw', type:'built-in',
+    desc:'Ask a quick side question without adding it to the conversation history.',
+    usage:'/btw <question>', example:'/btw what does this regex match?',
+    note:'The question and answer are isolated from the main conversation context, keeping it clean.' },
+
+  { id:'chrome', cat:'slash', name:'/chrome', type:'built-in',
+    desc:'Configure Claude in Chrome settings.',
+    usage:'/chrome', example:'/chrome',
+    note:'Manages the Chrome browser integration for web automation. Requires the Claude Chrome extension.' },
+
+  { id:'claude-api', cat:'slash', name:'/claude-api', type:'skill',
+    desc:'Load Claude API reference for your language (Python, TS, Go, Java, Ruby, C#, PHP, cURL).',
+    usage:'/claude-api [migrate|managed-agents-onboard]', example:'/claude-api migrate',
+    note:'Run /claude-api migrate to upgrade existing code to a newer model. Activates automatically when you import the Anthropic SDK.' },
+
+  { id:'clear', cat:'slash', name:'/clear', type:'built-in',
+    desc:'Start a new conversation with empty context. The previous conversation stays available in /resume.',
+    usage:'/clear [name]', example:'/clear finished-auth',
+    note:'Pass a name to label the previous session in the /resume picker. Aliases: /reset, /new', aliases:['/reset','/new'] },
+
+  { id:'code-review', cat:'slash', name:'/code-review', type:'skill',
+    desc:'Review the current diff for correctness bugs and for reuse, simplification, and efficiency cleanups.',
+    usage:'/code-review [level] [--fix] [--comment] [target]', example:'/code-review high --fix',
+    note:'Pass --fix to apply findings, --comment to post as GitHub PR comments, or ultra to run a deep cloud review. Effort levels: low, medium, high, xhigh, max, ultra.' },
+
+  { id:'color', cat:'slash', name:'/color', type:'built-in',
+    desc:'Set the prompt bar color for the current session.',
+    usage:'/color [color|default]', example:'/color purple',
+    note:'Colors: red, blue, green, yellow, purple, orange, pink, cyan. Use default to reset. When Remote Control is on, syncs to claude.ai.' },
+
+  { id:'compact', cat:'slash', name:'/compact', type:'built-in',
+    desc:'Free up context by summarizing the conversation so far.',
+    usage:'/compact [instructions]', example:'/compact focus on the auth module',
+    note:'Pass optional instructions to guide what the summary preserves. Rules, skills, and memory files survive compaction.' },
+
+  { id:'config', cat:'slash', name:'/config', type:'built-in',
+    desc:'Open the Settings interface to adjust theme, model, output style, and other preferences.',
+    usage:'/config', example:'/config', aliases:['/settings'],
+    note:'Provides a menu-driven UI for all settings. Alias: /settings' },
+
+  { id:'context', cat:'slash', name:'/context', type:'built-in',
+    desc:'Visualize current context usage as a colored grid with optimization suggestions.',
+    usage:'/context [all]', example:'/context all',
+    note:'Shows capacity warnings and optimization hints for context-heavy tools and memory bloat. Pass all to expand the full breakdown.' },
+
+  { id:'copy', cat:'slash', name:'/copy', type:'built-in',
+    desc:'Copy the last assistant response to clipboard.',
+    usage:'/copy [N]', example:'/copy 2',
+    note:'Pass N to copy the Nth-latest response. Shows a picker when code blocks are present to select individual blocks or the full response.' },
+
+  { id:'cost', cat:'slash', name:'/cost', type:'built-in',
+    desc:'Show session cost, plan usage limits, and activity stats. Alias for /usage.',
+    usage:'/cost', example:'/cost', aliases:['/usage','/stats'],
+    note:'On Pro/Max/Team/Enterprise plans, shows a breakdown by skill, subagent, plugin, and MCP server.' },
+
+  { id:'debug', cat:'slash', name:'/debug', type:'skill',
+    desc:'Enable debug logging for the current session and troubleshoot issues.',
+    usage:'/debug [description]', example:'/debug tool permission failing',
+    note:'Debug logging is off by default. Running /debug starts capturing from that point. Optionally describe the issue to focus the analysis.' },
+
+  { id:'deep-research', cat:'slash', name:'/deep-research', type:'workflow',
+    desc:'Fan out web searches, fetch and cross-check sources, and synthesize a cited research report.',
+    usage:'/deep-research <question>', example:'/deep-research best practices for distributed tracing',
+    note:'Multi-agent workflow: fans out parallel searches, fetches sources, verifies claims, and produces a cited report.' },
+
+  { id:'desktop', cat:'slash', name:'/desktop', type:'built-in',
+    desc:'Continue the current session in the Claude Code Desktop app.',
+    usage:'/desktop', example:'/desktop',
+    note:'Requires macOS or Windows and a Claude subscription. Alias: /app', aliases:['/app'] },
+
+  { id:'diff', cat:'slash', name:'/diff', type:'built-in',
+    desc:'Open an interactive diff viewer showing uncommitted changes and per-turn diffs.',
+    usage:'/diff', example:'/diff',
+    note:'Use left/right arrows to switch between current git diff and individual Claude turns. Up/down to browse files.' },
+
+  { id:'doctor', cat:'slash', name:'/doctor', type:'built-in',
+    desc:'Diagnose and verify your Claude Code installation and settings.',
+    usage:'/doctor', example:'/doctor',
+    note:'Shows results with status icons. Press f to have Claude fix any reported issues automatically.' },
+
+  { id:'effort', cat:'slash', name:'/effort', type:'built-in',
+    desc:'Set the model effort level for the current session.',
+    usage:'/effort [level|auto]', example:'/effort high',
+    note:'Levels: low, medium, high, xhigh, max, ultracode. auto resets to model default. Without argument, opens interactive slider.' },
+
+  { id:'exit', cat:'slash', name:'/exit', type:'built-in',
+    desc:'Exit Claude Code. In an attached background session, this detaches and the session keeps running.',
+    usage:'/exit', example:'/exit', aliases:['/quit'],
+    note:'Alias: /quit' },
+
+  { id:'export', cat:'slash', name:'/export', type:'built-in',
+    desc:'Export the current conversation as plain text.',
+    usage:'/export [filename]', example:'/export my-session.txt',
+    note:'With a filename, writes directly to that file. Without, opens a dialog to copy to clipboard or save.' },
+
+  { id:'fast', cat:'slash', name:'/fast', type:'built-in',
+    desc:'Toggle fast mode on or off.',
+    usage:'/fast [on|off]', example:'/fast on',
+    note:'Fast mode uses Claude Opus with faster output. Available on Opus 4.8/4.7/4.6.' },
+
+  { id:'feedback', cat:'slash', name:'/feedback', type:'built-in',
+    desc:'Submit feedback, report a bug, or share your conversation with Anthropic.',
+    usage:'/feedback [report]', example:'/feedback',
+    note:'Aliases: /bug, /share. Automatically attaches relevant session context and diagnostics.', aliases:['/bug','/share'] },
+
+  { id:'fewer-permission-prompts', cat:'slash', name:'/fewer-permission-prompts', type:'skill',
+    desc:'Scan transcripts for common read-only Bash and MCP calls, then add an allowlist to settings.json.',
+    usage:'/fewer-permission-prompts', example:'/fewer-permission-prompts',
+    note:'Adds a prioritized allowlist to .claude/settings.json to reduce permission prompts for safe operations.' },
+
+  { id:'focus', cat:'slash', name:'/focus', type:'built-in',
+    desc:'Toggle focus view — shows only your last prompt, a one-line tool summary, and the final response.',
+    usage:'/focus', example:'/focus',
+    note:'The selection persists across sessions. Only available in fullscreen rendering mode.' },
+
+  { id:'fork', cat:'slash', name:'/fork', type:'built-in',
+    desc:'Spawn a forked subagent that inherits the full conversation and works on a directive in the background.',
+    usage:'/fork <directive>', example:'/fork write the test suite for this module',
+    note:'The result returns to your conversation when it finishes. To switch into a copy yourself, use /branch.' },
+
+  { id:'goal', cat:'slash', name:'/goal', type:'built-in',
+    desc:'Set a goal: Claude keeps working across turns until the condition is met.',
+    usage:'/goal [condition|clear]', example:'/goal all tests passing',
+    note:'With no argument shows the current or most recently achieved goal. clear/stop/reset/none removes an active goal.' },
+
+  { id:'help', cat:'slash', name:'/help', type:'built-in',
+    desc:'Show help and available commands.',
+    usage:'/help', example:'/help',
+    note:'Lists all commands available to you in the current session.' },
+
+  { id:'hooks', cat:'slash', name:'/hooks', type:'built-in',
+    desc:'View hook configurations for tool events.',
+    usage:'/hooks', example:'/hooks',
+    note:'Shows all configured lifecycle hooks: PreToolUse, PostToolUse, SessionStart, Stop, UserPromptSubmit, etc.' },
+
+  { id:'ide', cat:'slash', name:'/ide', type:'built-in',
+    desc:'Manage IDE integrations and show connection status.',
+    usage:'/ide', example:'/ide',
+    note:'Connects to VS Code, JetBrains, or other supported IDEs. Enables file sync and jump-to-definition.' },
+
+  { id:'init', cat:'slash', name:'/init', type:'built-in',
+    desc:'Initialize a project with a CLAUDE.md guide.',
+    usage:'/init', example:'/init',
+    note:'Set CLAUDE_CODE_NEW_INIT=1 for an interactive flow that also walks through skills, hooks, and personal memory files.' },
+
+  { id:'insights', cat:'slash', name:'/insights', type:'built-in',
+    desc:'Generate a report analyzing your Claude Code sessions, interaction patterns, and friction points.',
+    usage:'/insights', example:'/insights',
+    note:'Analyzes recent session history to surface usage patterns and suggestions for improvement.' },
+
+  { id:'install-github-app', cat:'slash', name:'/install-github-app', type:'built-in',
+    desc:'Set up the Claude GitHub Actions app for a repository.',
+    usage:'/install-github-app', example:'/install-github-app',
+    note:'Walks through selecting a repo and configuring the CI/CD integration.' },
+
+  { id:'install-slack-app', cat:'slash', name:'/install-slack-app', type:'built-in',
+    desc:'Install the Claude Slack app.',
+    usage:'/install-slack-app', example:'/install-slack-app',
+    note:'Opens a browser to complete the OAuth flow and connect Claude to your Slack workspace.' },
+
+  { id:'keybindings', cat:'slash', name:'/keybindings', type:'built-in',
+    desc:'Open your keyboard shortcuts configuration file.',
+    usage:'/keybindings', example:'/keybindings',
+    note:'Opens ~/.claude/keybindings.json in your editor for customizing key bindings.' },
+
+  { id:'login', cat:'slash', name:'/login', type:'built-in',
+    desc:'Sign in to your Anthropic account.',
+    usage:'/login', example:'/login',
+    note:'Starts the OAuth / API key authentication flow. Credentials stored securely in your system keychain.' },
+
+  { id:'logout', cat:'slash', name:'/logout', type:'built-in',
+    desc:'Sign out from your Anthropic account.',
+    usage:'/logout', example:'/logout',
+    note:'Removes stored credentials. You will need to /login again to continue using Claude Code.' },
+
+  { id:'loop', cat:'slash', name:'/loop', type:'skill',
+    desc:'Run a prompt repeatedly while the session stays open. Self-paced if no interval is given.',
+    usage:'/loop [interval] [prompt]', example:'/loop 5m check if the deploy finished',
+    note:'Omit prompt and Claude runs an autonomous maintenance check. Alias: /proactive. See also /schedule for cloud-based recurring tasks.', aliases:['/proactive'] },
+
+  { id:'mcp', cat:'slash', name:'/mcp', type:'built-in',
+    desc:'Manage MCP server connections and OAuth authentication.',
+    usage:'/mcp', example:'/mcp',
+    note:'Add, remove, enable, or disable Model Context Protocol servers. Servers provide custom tools, resources, and prompts.' },
+
+  { id:'memory', cat:'slash', name:'/memory', type:'built-in',
+    desc:'Edit CLAUDE.md memory files, enable/disable auto-memory, and view auto-memory entries.',
+    usage:'/memory', example:'/memory',
+    note:'Claude reads memory files across all sessions. Great for coding preferences, conventions, and project context.' },
+
+  { id:'mobile', cat:'slash', name:'/mobile', type:'built-in',
+    desc:'Show QR code to download the Claude mobile app.',
+    usage:'/mobile', example:'/mobile', aliases:['/ios','/android'],
+    note:'Aliases: /ios, /android' },
+
+  { id:'model', cat:'slash', name:'/model', type:'built-in',
+    desc:'Switch the AI model and save it as your default for new sessions.',
+    usage:'/model [model]', example:'/model claude-opus-4-8',
+    note:'Without argument, opens an interactive picker. Press s to switch for current session only without saving. Supports effort level adjustment via arrow keys.' },
+
+  { id:'permissions', cat:'slash', name:'/permissions', type:'built-in',
+    desc:'Manage allow, ask, and deny rules for tool permissions.',
+    usage:'/permissions', example:'/permissions', aliases:['/allowed-tools'],
+    note:'Interactive dialog to view rules by scope, add/remove rules, manage working directories, and review recent auto mode denials.' },
+
+  { id:'plan', cat:'slash', name:'/plan', type:'built-in',
+    desc:'Enter plan mode directly from the prompt.',
+    usage:'/plan [description]', example:'/plan fix the auth bug',
+    note:'In plan mode, Claude reads files and proposes changes but does not write until you approve. Pass a description to start planning immediately.' },
+
+  { id:'plugin', cat:'slash', name:'/plugin', type:'built-in',
+    desc:'Manage Claude Code plugins.',
+    usage:'/plugin [subcommand]', example:'/plugin list',
+    note:'Subcommands: list, install, enable, disable. Plugins bundle skills, hooks, MCP servers, and agents together.' },
+
+  { id:'powerup', cat:'slash', name:'/powerup', type:'built-in',
+    desc:'Discover Claude Code features through quick interactive lessons with animated demos.',
+    usage:'/powerup', example:'/powerup',
+    note:'Short, focused tutorials covering key features. Great for onboarding new team members.' },
+
+  { id:'privacy-settings', cat:'slash', name:'/privacy-settings', type:'built-in',
+    desc:'View and update your privacy settings.',
+    usage:'/privacy-settings', example:'/privacy-settings',
+    note:'Only available for Pro and Max plan subscribers.' },
+
+  { id:'radio', cat:'slash', name:'/radio', type:'built-in',
+    desc:'Open Claude FM lo-fi radio in your browser.',
+    usage:'/radio', example:'/radio',
+    note:'Prints the stream URL when no browser is available. Not available on Bedrock, Vertex, or Foundry.' },
+
+  { id:'recap', cat:'slash', name:'/recap', type:'built-in',
+    desc:'Generate a one-line summary of the current session on demand.',
+    usage:'/recap', example:'/recap',
+    note:'Also generates automatically after you return to a session you stepped away from.' },
+
+  { id:'release-notes', cat:'slash', name:'/release-notes', type:'built-in',
+    desc:'View the changelog in an interactive version picker.',
+    usage:'/release-notes', example:'/release-notes',
+    note:"Select a specific version to see its release notes, or choose to show all versions." },
+
+  { id:'reload-plugins', cat:'slash', name:'/reload-plugins', type:'built-in',
+    desc:'Reload all active plugins to apply pending changes without restarting.',
+    usage:'/reload-plugins [--force]', example:'/reload-plugins --force',
+    note:'Warns before reloading if MCP tool changes would invalidate the prompt cache. Use --force to skip the warning.' },
+
+  { id:'reload-skills', cat:'slash', name:'/reload-skills', type:'built-in',
+    desc:'Re-scan skill and command directories so changes on disk become available immediately.',
+    usage:'/reload-skills', example:'/reload-skills',
+    note:'Reports how many skills are available and how many were added or removed. Added in v2.1.152.' },
+
+  { id:'remote-control', cat:'slash', name:'/remote-control', type:'built-in',
+    desc:'Make this session available for remote control from claude.ai.',
+    usage:'/remote-control', example:'/remote-control', aliases:['/rc'],
+    note:'Allows you to observe and control this local session from another device via the claude.ai interface. Alias: /rc' },
+
+  { id:'rename', cat:'slash', name:'/rename', type:'built-in',
+    desc:'Rename the current session and show the name on the prompt bar.',
+    usage:'/rename [name]', example:'/rename auth-refactor-jun',
+    note:'Without a name, auto-generates one from conversation history. Named sessions are easier to find in /resume.' },
+
+  { id:'resume', cat:'slash', name:'/resume', type:'built-in',
+    desc:'Resume a conversation by ID or name, or open the session picker.',
+    usage:'/resume [session]', example:'/resume auth-refactor', aliases:['/continue'],
+    note:'Background sessions appear in the picker marked with "bg" (since v2.1.144). Alias: /continue' },
+
+  { id:'review', cat:'slash', name:'/review', type:'built-in',
+    desc:'Review a pull request locally in your current session.',
+    usage:'/review [PR]', example:'/review 42',
+    note:'For a deeper cloud-based review with multiple agents, use /code-review ultra.' },
+
+  { id:'rewind', cat:'slash', name:'/rewind', type:'built-in',
+    desc:'Rewind the conversation and/or code to a previous checkpoint.',
+    usage:'/rewind', example:'/rewind', aliases:['/checkpoint','/undo'],
+    note:'Aliases: /checkpoint, /undo. Also lets you summarize from a selected message.' },
+
+  { id:'run', cat:'slash', name:'/run', type:'skill',
+    desc:'Launch and drive your project app to see a change working in the real app, not just in tests.',
+    usage:'/run', example:'/run',
+    note:'Infers launch from project type (CLI, server, browser-driven). Use /run-skill-generator for complex setups. Requires v2.1.145+.' },
+
+  { id:'run-skill-generator', cat:'slash', name:'/run-skill-generator', type:'skill',
+    desc:'Teach /run and /verify how to build and launch your project from a clean environment.',
+    usage:'/run-skill-generator', example:'/run-skill-generator',
+    note:'Records the build/launch recipe as a per-project skill. Run once per project, again if your build process changes.' },
+
+  { id:'sandbox', cat:'slash', name:'/sandbox', type:'built-in',
+    desc:'Toggle sandbox mode for additional isolation.',
+    usage:'/sandbox', example:'/sandbox',
+    note:'Available on supported platforms only.' },
+
+  { id:'schedule', cat:'slash', name:'/schedule', type:'built-in',
+    desc:'Create, update, list, or run routines that execute on Anthropic-managed cloud infrastructure.',
+    usage:'/schedule [description]', example:'/schedule check CI status every morning',
+    note:'Claude walks you through setup conversationally. Alias: /routines', aliases:['/routines'] },
+
+  { id:'security-review', cat:'slash', name:'/security-review', type:'built-in',
+    desc:'Analyze pending changes on the current branch for security vulnerabilities.',
+    usage:'/security-review', example:'/security-review',
+    note:'Reviews the git diff for injection risks, auth issues, data exposure, and other OWASP concerns.' },
+
+  { id:'simplify', cat:'slash', name:'/simplify', type:'skill',
+    desc:'Review changed code for cleanup opportunities and apply the fixes — no bug hunting.',
+    usage:'/simplify [target]', example:'/simplify src/auth.ts',
+    note:'Four parallel agents cover: reuse of existing helpers, simplification, efficiency, and abstraction level. Use /code-review to find bugs. Requires v2.1.154+.' },
+
+  { id:'skills', cat:'slash', name:'/skills', type:'built-in',
+    desc:'List available skills. Press t to sort by token count, Space to hide/show a skill.',
+    usage:'/skills', example:'/skills',
+    note:'Press Space on a row to toggle visibility from Claude and the / menu, then Enter to save to settings.local.json.' },
+
+  { id:'status', cat:'slash', name:'/status', type:'built-in',
+    desc:'Open the Settings interface Status tab showing version, model, account, and connectivity.',
+    usage:'/status', example:'/status',
+    note:'Works while Claude is responding, without waiting for the current response to finish.' },
+
+  { id:'statusline', cat:'slash', name:'/statusline', type:'built-in',
+    desc:'Configure Claude Code status line in your shell prompt.',
+    usage:'/statusline', example:'/statusline',
+    note:'Describe what you want, or run without arguments to auto-configure from your shell prompt.' },
+
+  { id:'stop', cat:'slash', name:'/stop', type:'built-in',
+    desc:'Stop the current background session.',
+    usage:'/stop', example:'/stop',
+    note:'Only available while attached to a background session. Transcript and any worktree are kept. To detach without stopping, use /exit.' },
+
+  { id:'tasks', cat:'slash', name:'/tasks', type:'built-in',
+    desc:'View and manage everything running in the background of the current session.',
+    usage:'/tasks', example:'/tasks', aliases:['/bashes'],
+    note:'Shows background shell commands and subagents. Alias: /bashes' },
+
+  { id:'team-onboarding', cat:'slash', name:'/team-onboarding', type:'built-in',
+    desc:'Generate a team onboarding guide from your Claude Code usage history.',
+    usage:'/team-onboarding', example:'/team-onboarding',
+    note:'Analyzes your sessions from the past 30 days. Pro/Max/Team/Enterprise subscribers also get a shareable link.' },
+
+  { id:'teleport', cat:'slash', name:'/teleport', type:'built-in',
+    desc:'Pull a Claude Code web session into this terminal.',
+    usage:'/teleport', example:'/teleport', aliases:['/tp'],
+    note:'Opens a picker, fetches the branch and conversation from claude.ai, and continues it locally. Requires a claude.ai subscription.' },
+
+  { id:'terminal-setup', cat:'slash', name:'/terminal-setup', type:'built-in',
+    desc:'Configure terminal keybindings for Shift+Enter and other shortcuts.',
+    usage:'/terminal-setup', example:'/terminal-setup',
+    note:'Only visible in terminals that need it: VS Code, Cursor, Devin Desktop, Alacritty, Zed.' },
+
+  { id:'theme', cat:'slash', name:'/theme', type:'built-in',
+    desc:'Change the color theme including light, dark, colorblind, ANSI, and custom themes.',
+    usage:'/theme', example:'/theme',
+    note:'Includes auto option matching your terminal background. Select "New custom theme…" to create one from ~/.claude/themes/.' },
+
+  { id:'tui', cat:'slash', name:'/tui', type:'built-in',
+    desc:'Set the terminal UI renderer and relaunch into it with your conversation intact.',
+    usage:'/tui [default|fullscreen]', example:'/tui fullscreen',
+    note:'fullscreen enables the flicker-free alt-screen renderer with scroll, focus view, and more. Without argument, prints the active renderer.' },
+
+  { id:'ultraplan', cat:'slash', name:'/ultraplan', type:'built-in',
+    desc:'Draft a plan in an ultraplan session, review it in your browser, then execute remotely or locally.',
+    usage:'/ultraplan <prompt>', example:'/ultraplan redesign the user auth flow',
+    note:'Creates an interactive planning session with visual review before execution.' },
+
+  { id:'ultrareview', cat:'slash', name:'/ultrareview', type:'built-in',
+    desc:'Run a deep, multi-agent code review in a cloud sandbox. Alias for /code-review ultra.',
+    usage:'/ultrareview [PR]', example:'/ultrareview 42',
+    note:'Includes 3 free runs on Pro/Max plans, then requires usage credits. Preferred invocation is /code-review ultra.' },
+
+  { id:'upgrade', cat:'slash', name:'/upgrade', type:'built-in',
+    desc:'Open the upgrade page to switch to a higher plan tier.',
+    usage:'/upgrade', example:'/upgrade',
+    note:'Only visible on Pro and Max plans.' },
+
+  { id:'usage', cat:'slash', name:'/usage', type:'built-in',
+    desc:'Show session cost, plan usage limits, and activity stats.',
+    usage:'/usage', example:'/usage', aliases:['/cost','/stats'],
+    note:'On Pro/Max/Team/Enterprise, shows breakdown by skill, subagent, plugin, and MCP server. Aliases: /cost, /stats' },
+
+  { id:'usage-credits', cat:'slash', name:'/usage-credits', type:'built-in',
+    desc:'Configure usage credits to keep working when you hit a plan limit.',
+    usage:'/usage-credits', example:'/usage-credits',
+    note:'Previously /extra-usage.' },
+
+  { id:'verify', cat:'slash', name:'/verify', type:'skill',
+    desc:'Confirm a code change does what it should by building and running the app, not just tests.',
+    usage:'/verify', example:'/verify',
+    note:'Launches the app and observes real behavior rather than relying on tests or type checks. Requires v2.1.145+.' },
+
+  { id:'voice', cat:'slash', name:'/voice', type:'built-in',
+    desc:'Toggle voice dictation.',
+    usage:'/voice [hold|tap|off]', example:'/voice tap',
+    note:'Requires a Claude.ai account. hold keeps dictating while key is held, tap toggles on/off.' },
+
+  { id:'web-setup', cat:'slash', name:'/web-setup', type:'built-in',
+    desc:'Connect your GitHub account to Claude Code on the web using your local gh CLI credentials.',
+    usage:'/web-setup', example:'/web-setup',
+    note:'/schedule prompts for this automatically if GitHub is not yet connected.' },
+
+  { id:'workflows', cat:'slash', name:'/workflows', type:'built-in',
+    desc:'Open the workflow progress view to watch, pause, resume, or save running and completed workflows.',
+    usage:'/workflows', example:'/workflows',
+    note:'Real-time view of multi-agent workflow status. Pause or resume any running workflow.' },
+
+  // ── CLI SUB-COMMANDS ───────────────────────────────────────────────────────
+  { id:'sc-claude', cat:'subcmd', name:'claude "query"', type:'built-in',
+    desc:'Start an interactive session with an initial prompt already loaded.',
+    usage:'claude "your question or task"', example:'claude "explain this project"',
+    note:'Opens interactive mode with the prompt pre-filled.' },
+
+  { id:'sc-print', cat:'subcmd', name:'claude -p "query"', type:'built-in',
+    desc:'Send a single prompt non-interactively and print the response to stdout.',
+    usage:'claude -p "query"', example:'cat logs.txt | claude -p "summarise errors"',
+    note:'The backbone of scripting and pipelines. Combine with --output-format json for machine-readable output.' },
+
+  { id:'sc-update', cat:'subcmd', name:'claude update', type:'built-in',
+    desc:'Update Claude Code to the latest version.',
+    usage:'claude update', example:'claude update',
+    note:'Downloads and installs the latest stable release.' },
+
+  { id:'sc-install', cat:'subcmd', name:'claude install', type:'built-in',
+    desc:'Install or reinstall a specific version of the native binary.',
+    usage:'claude install [version]', example:'claude install stable',
+    note:'Accepts a version like 2.1.118, or "stable" or "latest".' },
+
+  { id:'sc-auth-login', cat:'subcmd', name:'claude auth login', type:'built-in',
+    desc:'Sign in to your Anthropic account from the CLI.',
+    usage:'claude auth login [--email <e>] [--sso] [--console]', example:'claude auth login --console',
+    note:'Use --console to sign in with Anthropic Console for API billing. Use --sso to force SSO authentication.' },
+
+  { id:'sc-auth-logout', cat:'subcmd', name:'claude auth logout', type:'built-in',
+    desc:'Log out from your Anthropic account via the CLI.',
+    usage:'claude auth logout', example:'claude auth logout',
+    note:'Removes stored credentials.' },
+
+  { id:'sc-auth-status', cat:'subcmd', name:'claude auth status', type:'built-in',
+    desc:'Show authentication status as JSON. Exits 0 if logged in, 1 if not.',
+    usage:'claude auth status [--text]', example:'claude auth status --text',
+    note:'Use --text for human-readable output instead of JSON. Useful in CI health checks.' },
+
+  { id:'sc-agents', cat:'subcmd', name:'claude agents', type:'built-in',
+    desc:'Open the agent view to monitor and dispatch parallel background sessions.',
+    usage:'claude agents [--cwd <path>] [--json]', example:'claude agents --json',
+    note:'Use --json to print live sessions as a JSON array for scripting. Pass --model, --effort, or --permission-mode to set defaults for dispatched sessions.' },
+
+  { id:'sc-attach', cat:'subcmd', name:'claude attach', type:'built-in',
+    desc:'Attach to a background session in this terminal.',
+    usage:'claude attach <id>', example:'claude attach 7c5dcf5d',
+    note:'Brings the background session\'s output into your current terminal for interactive control.' },
+
+  { id:'sc-auto-mode', cat:'subcmd', name:'claude auto-mode defaults', type:'built-in',
+    desc:'Print the built-in auto mode classifier rules as JSON.',
+    usage:'claude auto-mode defaults', example:'claude auto-mode defaults > rules.json',
+    note:'Use claude auto-mode config to see your effective config with settings applied on top.' },
+
+  { id:'sc-daemon-status', cat:'subcmd', name:'claude daemon status', type:'built-in',
+    desc:'Print the background-session supervisor\'s state, version, socket directory, and worker count.',
+    usage:'claude daemon status', example:'claude daemon status',
+    note:'Exits 1 if the supervisor is not running. Useful for diagnosing background agent issues.' },
+
+  { id:'sc-daemon-stop', cat:'subcmd', name:'claude daemon stop', type:'built-in',
+    desc:'Stop the background-session supervisor and the sessions it hosts.',
+    usage:'claude daemon stop --any [--keep-workers]', example:'claude daemon stop --any --keep-workers',
+    note:'--keep-workers leaves background sessions running so the next supervisor reconnects to them. Use to recover from an unresponsive supervisor.' },
+
+  { id:'sc-logs', cat:'subcmd', name:'claude logs', type:'built-in',
+    desc:'Print recent output from a background session.',
+    usage:'claude logs <id>', example:'claude logs 7c5dcf5d',
+    note:'Prints the last N lines of output from a session that is running in the background.' },
+
+  { id:'sc-mcp', cat:'subcmd', name:'claude mcp', type:'built-in',
+    desc:'Configure Model Context Protocol (MCP) servers via subcommands.',
+    usage:'claude mcp <add|remove|list|get>', example:'claude mcp add my-server node server.js',
+    note:'Manages MCP server definitions. Changes are saved to your settings files.' },
+
+  { id:'sc-plugin', cat:'subcmd', name:'claude plugin', type:'built-in',
+    desc:'Manage Claude Code plugins. Alias: claude plugins.',
+    usage:'claude plugin <list|install|enable|disable>', example:'claude plugin install code-review@claude-plugins-official',
+    note:'Plugins bundle skills, hooks, MCP servers, and agents into a distributable package.' },
+
+  { id:'sc-project-purge', cat:'subcmd', name:'claude project purge', type:'built-in',
+    desc:'Delete all local Claude Code state for a project: transcripts, task lists, debug logs, and history.',
+    usage:'claude project purge [path]', example:'claude project purge ~/work/repo --dry-run',
+    note:'Flags: --dry-run to preview, -y/--yes to skip confirmation, --all for every project.' },
+
+  { id:'sc-remote-control', cat:'subcmd', name:'claude remote-control', type:'built-in',
+    desc:'Start a Remote Control server to control Claude Code from claude.ai or the Claude app.',
+    usage:'claude remote-control [--name "label"]', example:'claude remote-control --name "My Project"',
+    note:'Runs in server mode with no local interactive session. Great for remotely controlling a dev machine.' },
+
+  { id:'sc-respawn', cat:'subcmd', name:'claude respawn', type:'built-in',
+    desc:'Restart a background session (running or stopped) with its conversation intact.',
+    usage:'claude respawn <id>', example:'claude respawn 7c5dcf5d',
+    note:'Use --all to restart every running session, e.g. to pick up an updated Claude Code binary.' },
+
+  { id:'sc-rm', cat:'subcmd', name:'claude rm', type:'built-in',
+    desc:'Remove a background session from the list. The transcript stays on disk.',
+    usage:'claude rm <id>', example:'claude rm 7c5dcf5d',
+    note:'The conversation transcript remains available through claude --resume.' },
+
+  { id:'sc-setup-token', cat:'subcmd', name:'claude setup-token', type:'built-in',
+    desc:'Generate a long-lived OAuth token for CI and scripts.',
+    usage:'claude setup-token', example:'claude setup-token',
+    note:'Prints the token to the terminal without saving it. Requires a Claude subscription.' },
+
+  { id:'sc-stop', cat:'subcmd', name:'claude stop', type:'built-in',
+    desc:'Stop a background session.',
+    usage:'claude stop <id>', example:'claude stop 7c5dcf5d', aliases:['claude kill'],
+    note:'Also accepts: claude kill <id>. Stops the session; transcript and worktree are preserved.' },
+
+  { id:'sc-ultrareview', cat:'subcmd', name:'claude ultrareview', type:'built-in',
+    desc:'Run ultrareview non-interactively. Prints findings to stdout.',
+    usage:'claude ultrareview [target]', example:'claude ultrareview 1234 --json',
+    note:'Exits 0 on success, 1 on failure. Use --json for raw payload, --timeout to override the 30-minute default.' },
+
+  // ── CLI FLAGS ──────────────────────────────────────────────────────────────
+  { id:'f-worktree', cat:'cli', name:'--worktree',
+    desc:'Start Claude in an isolated git worktree. The KEY flag for parallel sessions.',
+    usage:'claude --worktree <name>', example:'claude -w feature-auth',
+    note:'Creates a worktree at <repo>/.claude/worktrees/<name>. Pass #<number> or a GitHub PR URL to branch from a PR. Auto-generates name if omitted.',
+    args:'<name>', aliases:['-w'] },
+
+  { id:'f-permission-mode', cat:'cli', name:'--permission-mode',
+    desc:'Begin in a specified permission mode.',
+    usage:'claude --permission-mode <mode>', example:'claude --permission-mode plan',
+    note:'Modes: default, acceptEdits, plan, auto, dontAsk, bypassPermissions. Overrides defaultMode from settings files.',
+    args:'default|acceptEdits|plan|auto|dontAsk|bypassPermissions' },
+
+  { id:'f-bg', cat:'cli', name:'--bg',
+    desc:'Start the session as a background agent and return immediately.',
+    usage:'claude --bg "task"', example:'claude --bg "investigate the flaky test"',
+    note:'Prints the session ID and management commands. Combine with --exec to run a shell command as a background job.',
+    args:'"task description"' },
+
+  { id:'f-bare', cat:'cli', name:'--bare',
+    desc:'Minimal mode: skip hooks, skills, plugins, MCP servers, auto memory, and CLAUDE.md. Starts faster.',
+    usage:'claude --bare -p "query"', example:'claude --bare -p "list deps"',
+    note:'Claude has access to Bash, file read, and file edit tools only. Sets CLAUDE_CODE_SIMPLE. Great for scripted automation loops.',
+    args:'none' },
+
+  { id:'f-tmux', cat:'cli', name:'--tmux',
+    desc:'Create a tmux session for the worktree. Requires --worktree.',
+    usage:'claude -w <name> --tmux', example:'claude -w feature-auth --tmux',
+    note:'Uses iTerm2 native panes when available. Pass --tmux=classic for traditional tmux. Enables parallel side-by-side sessions.',
+    args:'none' },
+
+  { id:'f-effort', cat:'cli', name:'--effort',
+    desc:'Set the effort level for the current session.',
+    usage:'claude --effort <level>', example:'claude --effort high',
+    note:'Options: low, medium, high, xhigh, max. Available levels depend on the model. Overrides effortLevel from settings for this session only.',
+    args:'low|medium|high|xhigh|max' },
+
+  { id:'f-name', cat:'cli', name:'--name',
+    desc:'Set a display name for the session, shown in /resume and the terminal title.',
+    usage:'claude --name "label"', example:'claude -n "auth-refactor"',
+    note:'You can resume a named session with claude --resume <name>. /rename changes the name mid-session.',
+    args:'"session-name"', aliases:['-n'] },
+
+  { id:'f-debug', cat:'cli', name:'--debug',
+    desc:'Enable debug mode with optional category filtering.',
+    usage:'claude --debug [categories]', example:'claude --debug "api,mcp"',
+    note:'Filter with comma-separated categories like "api,hooks" or exclude with "!statsig,!file". Very verbose.',
+    args:'[category-list]' },
+
+  { id:'f-debug-file', cat:'cli', name:'--debug-file',
+    desc:'Write debug logs to a specific file path. Implicitly enables debug mode.',
+    usage:'claude --debug-file <path>', example:'claude --debug-file /tmp/claude-debug.log',
+    note:'Takes precedence over CLAUDE_CODE_DEBUG_LOGS_DIR. Enables debug mode automatically.',
+    args:'<path>' },
+
+  { id:'f-chrome', cat:'cli', name:'--chrome',
+    desc:'Enable Chrome browser integration for web automation and testing.',
+    usage:'claude --chrome', example:'claude --chrome',
+    note:'Requires the Claude Chrome extension. Gives Claude the ability to read and interact with browser pages.',
+    args:'none' },
+
+  { id:'f-ide', cat:'cli', name:'--ide',
+    desc:'Automatically connect to IDE on startup if exactly one valid IDE is available.',
+    usage:'claude --ide', example:'claude --ide',
+    note:'Enables IDE integration (file sync, jump-to-definition) without having to run /ide after startup.',
+    args:'none' },
+
+  { id:'f-remote', cat:'cli', name:'--remote',
+    desc:'Create a new web session on claude.ai with the provided task description.',
+    usage:'claude --remote "task"', example:'claude --remote "Fix the login bug"',
+    note:'Starts the task on Anthropic-managed cloud infrastructure instead of locally.',
+    args:'"task description"' },
+
+  { id:'f-remote-control', cat:'cli', name:'--remote-control',
+    desc:'Start with Remote Control enabled so you can control this session from claude.ai or the Claude app.',
+    usage:'claude --remote-control [name]', example:'claude --rc "My Project"',
+    note:'Optionally pass a session name. Alias: --rc', aliases:['--rc'] },
+
+  { id:'f-fork-session', cat:'cli', name:'--fork-session',
+    desc:'When resuming, create a new session ID instead of reusing the original.',
+    usage:'claude --resume <id> --fork-session', example:'claude --resume abc123 --fork-session',
+    note:'Use with --resume or --continue to branch off a new conversation from an old one.',
+    args:'none' },
+
+  { id:'f-from-pr', cat:'cli', name:'--from-pr',
+    desc:'Resume sessions linked to a specific pull request.',
+    usage:'claude --from-pr <PR>', example:'claude --from-pr 123',
+    note:'Accepts a PR number, GitHub/GitLab/Bitbucket PR URL. Sessions are linked automatically when Claude creates the PR.',
+    args:'<PR number or URL>' },
+
+  { id:'f-tools', cat:'cli', name:'--tools',
+    desc:'Restrict which built-in tools Claude can use.',
+    usage:'claude --tools "Bash,Edit,Read"', example:'claude --tools "Read,Grep"',
+    note:'Use "" to disable all, "default" for all, or a comma-separated list of tool names. Different from --allowedTools which controls permissions.',
+    args:'"Tool1,Tool2,..."' },
+
+  { id:'f-teleport', cat:'cli', name:'--teleport',
+    desc:'Resume a web session in your local terminal.',
+    usage:'claude --teleport', example:'claude --teleport',
+    note:'Opens a picker, fetches the branch and conversation from claude.ai, and continues it locally.',
+    args:'none' },
+
+  { id:'f-teammate-mode', cat:'cli', name:'--teammate-mode',
+    desc:'Set how agent team teammates display.',
+    usage:'claude --teammate-mode <mode>', example:'claude --teammate-mode in-process',
+    note:'Options: auto (default), in-process, or tmux. Overrides the teammateMode setting for this session.',
+    args:'auto|in-process|tmux' },
+
+  { id:'f-agent', cat:'cli', name:'--agent',
+    desc:'Specify a named subagent for the current session.',
+    usage:'claude --agent <name>', example:'claude --agent my-custom-agent',
+    note:'Overrides the agent setting. Must match a subagent defined in .claude/agents/ or a built-in agent.',
+    args:'<agent-name>' },
+
+  { id:'f-exec', cat:'cli', name:'--exec',
+    desc:'Run a shell command as a PTY-backed background job instead of starting a Claude session.',
+    usage:'claude --bg --exec "command"', example:"claude --bg --exec 'pytest -x'",
+    note:'Use with --bg to launch from the shell. Manages the process as a background session visible in claude agents.',
+    args:'"shell-command"' },
+
+  { id:'f-fallback-model', cat:'cli', name:'--fallback-model',
+    desc:'Enable automatic fallback to a specified model when the default is unavailable.',
+    usage:'claude -p --fallback-model <model> "query"', example:'claude -p --fallback-model sonnet "query"',
+    note:'Takes effect in print mode and background sessions. Useful for handling overloaded or retired models.',
+    args:'<model-id>' },
+
+  { id:'f-mcp-config', cat:'cli', name:'--mcp-config',
+    desc:'Load MCP servers from JSON files or strings.',
+    usage:'claude --mcp-config <path>', example:'claude --mcp-config ./mcp.json',
+    note:'Space-separated list of paths or JSON strings. Use --strict-mcp-config to ignore all other MCP configurations.',
+    args:'<path-or-json>' },
+
+  { id:'f-plugin-dir', cat:'cli', name:'--plugin-dir',
+    desc:'Load a plugin from a directory or .zip archive for this session only.',
+    usage:'claude --plugin-dir <path>', example:'claude --plugin-dir ./my-plugin',
+    note:'Repeat the flag for multiple plugins. Plugins activate only for this session.',
+    args:'<path>' },
+
+  { id:'f-plugin-url', cat:'cli', name:'--plugin-url',
+    desc:'Fetch a plugin .zip archive from a URL for this session only.',
+    usage:'claude --plugin-url <url>', example:'claude --plugin-url https://example.com/plugin.zip',
+    note:'Repeat the flag for multiple plugins. Use --plugin-dir for local paths.',
+    args:'<url>' },
+
+  { id:'f-max-budget-usd', cat:'cli', name:'--max-budget-usd',
+    desc:'Maximum dollar amount to spend on API calls before stopping. Print mode only.',
+    usage:'claude -p --max-budget-usd <amount> "query"', example:'claude -p --max-budget-usd 5.00 "query"',
+    note:'Stops the agent when this spend is reached. Useful for cost control in long automated tasks.',
+    args:'<dollars>' },
+
+  { id:'f-json-schema', cat:'cli', name:'--json-schema',
+    desc:'Get validated JSON output matching a JSON Schema after the agent completes. Print mode only.',
+    usage:'claude -p --json-schema \'{"type":"object",...}\' "query"', example:'claude -p --json-schema schema.json "query"',
+    note:'Forces structured output that validates against your schema. Enables reliable machine-readable responses.',
+    args:'<JSON schema>' },
+
+  { id:'f-settings', cat:'cli', name:'--settings',
+    desc:'Path to a settings JSON file or inline JSON string.',
+    usage:'claude --settings <path-or-json>', example:'claude --settings ./session-settings.json',
+    note:'Values override the same keys in your settings.json files for this session. Other keys keep their file-based values.',
+    args:'<path or JSON>' },
+
+  { id:'f-no-session-persistence', cat:'cli', name:'--no-session-persistence',
+    desc:'Disable session persistence so sessions are not saved to disk. Print mode only.',
+    usage:'claude -p --no-session-persistence "query"', example:'claude -p --no-session-persistence "query"',
+    note:'Sessions cannot be resumed. Same effect as setting CLAUDE_CODE_SKIP_PROMPT_HISTORY.',
+    args:'none' },
+
+  // Previously existing flags (kept for completeness)
+  { id:'f-help', cat:'cli', name:'--help',
+    desc:'Show CLI usage information and exit.',
+    usage:'claude --help', example:'claude -h',
+    note:'Prints all available flags. Note: --help does not list every flag — a flag\'s absence does not mean it is unavailable.',
+    args:'none', aliases:['-h'] },
+
+  { id:'f-version', cat:'cli', name:'--version',
+    desc:'Print the installed Claude Code version and exit.',
+    usage:'claude --version', example:'claude -v',
+    note:'Useful in CI scripts or for debugging version-specific behaviour.',
+    args:'none', aliases:['-v'] },
+
+  { id:'f-print', cat:'cli', name:'--print',
+    desc:'Send a single prompt non-interactively and print the response to stdout.',
+    usage:'claude --print "prompt"', example:'claude -p "Explain this function" < utils.go',
+    note:'Skips the interactive REPL entirely. Ideal for shell pipelines and scripted invocations.',
+    args:'"prompt text"', aliases:['-p'] },
+
+  { id:'f-output-format', cat:'cli', name:'--output-format',
+    desc:'Set the output format for non-interactive mode.',
+    usage:'claude -p "..." --output-format <format>', example:'claude -p "list deps" --output-format json',
+    note:'Options: text (default), json, stream-json. Use json for machine-readable output.',
+    args:'text|json|stream-json' },
+
+  { id:'f-verbose', cat:'cli', name:'--verbose',
+    desc:'Enable verbose logging showing full turn-by-turn output.',
+    usage:'claude --verbose', example:'claude --verbose',
+    note:'Overrides the viewMode setting for this session. Emits API requests, tool calls, token counts, and timing.',
+    args:'none' },
+
+  { id:'f-dangerously-skip', cat:'cli', name:'--dangerously-skip-permissions',
+    desc:'Skip all tool permission prompts. Equivalent to --permission-mode bypassPermissions.',
+    usage:'claude --dangerously-skip-permissions', example:'claude --dangerously-skip-permissions -p "run tests"',
+    note:'⚠ Never use with untrusted input. The flag name is a deliberate warning. See also --allow-dangerously-skip-permissions to add it to the Shift+Tab cycle.',
+    args:'none' },
+
+  { id:'f-resume', cat:'cli', name:'--resume',
+    desc:'Resume a specific session by ID or name, or show an interactive picker.',
+    usage:'claude --resume <id-or-name>', example:'claude --resume auth-refactor',
+    note:'Background sessions appear in the picker marked with "bg" (since v2.1.144).',
+    args:'<session-id-or-name>', aliases:['-r'] },
+
+  { id:'f-continue', cat:'cli', name:'--continue',
+    desc:'Load the most recent conversation in the current directory.',
+    usage:'claude --continue', example:'claude -c',
+    note:'Includes sessions that added this directory with /add-dir. Alias: -c',
+    args:'none', aliases:['-c'] },
+
+  { id:'f-no-stream', cat:'cli', name:'--no-stream',
+    desc:'Disable streaming — wait for the complete response before printing.',
+    usage:'claude --no-stream -p "..."', example:'claude --no-stream -p "explain X" | grep pattern',
+    note:'Useful when piping to tools that cannot handle streaming input (grep, wc, jq).',
+    args:'none' },
+
+  { id:'f-model', cat:'cli', name:'--model',
+    desc:'Set the model for the current session. Overrides the model setting.',
+    usage:'claude --model <model-id>', example:'claude --model claude-opus-4-8',
+    note:'Accepts an alias (sonnet, opus) or a full model ID. Does not change your persisted default.',
+    args:'<model-id>' },
+
+  { id:'f-system-prompt', cat:'cli', name:'--system-prompt',
+    desc:'Replace the entire system prompt with custom text.',
+    usage:'claude --system-prompt "..."', example:'claude --system-prompt "You are a Go expert"',
+    note:'Completely replaces the built-in system prompt. Use --append-system-prompt to extend instead.',
+    args:'"prompt text"' },
+
+  { id:'f-system-prompt-file', cat:'cli', name:'--system-prompt-file',
+    desc:'Load system prompt from a file, replacing the default prompt.',
+    usage:'claude --system-prompt-file <path>', example:'claude --system-prompt-file ./prompts/review.txt',
+    note:'Mutually exclusive with --system-prompt.',
+    args:'<path>' },
+
+  { id:'f-append-system', cat:'cli', name:'--append-system-prompt',
+    desc:'Append additional instructions to the existing system prompt.',
+    usage:'claude --append-system-prompt "..."', example:'claude --append-system-prompt "Always use TypeScript strict mode"',
+    note:'Keeps the default system prompt intact. Safer than --system-prompt for adding domain context.',
+    args:'"prompt text"' },
+
+  { id:'f-append-system-file', cat:'cli', name:'--append-system-prompt-file',
+    desc:'Append system prompt text from a file.',
+    usage:'claude --append-system-prompt-file <path>', example:'claude --append-system-prompt-file ./extra-rules.txt',
+    note:'Appends file contents to the default prompt. Can be combined with --system-prompt-file.',
+    args:'<path>' },
+
+  { id:'f-allowed-tools', cat:'cli', name:'--allowedTools',
+    desc:'Tools that execute without prompting for permission.',
+    usage:'claude --allowedTools "Read,Bash(git log *)"', example:'claude --allowedTools "Read,Grep"',
+    note:'Supports permission rule syntax with patterns like Bash(git log *). Different from --tools which restricts availability.',
+    args:'"rule1,rule2,..."' },
+
+  { id:'f-disallowed-tools', cat:'cli', name:'--disallowedTools',
+    desc:'Deny rules for tool use. A bare tool name removes it from context entirely.',
+    usage:'claude --disallowedTools "Bash"', example:'claude --disallowedTools "Bash,Write"',
+    note:'A scoped rule like Bash(rm *) leaves the tool available but denies only matching calls.',
+    args:'"rule1,rule2,..."' },
+
+  { id:'f-max-turns', cat:'cli', name:'--max-turns',
+    desc:'Limit the number of agentic turns. Print mode only.',
+    usage:'claude -p --max-turns <n> "query"', example:'claude -p --max-turns 5 "refactor auth"',
+    note:'Exits with an error when the limit is reached. No limit by default.',
+    args:'<integer>' },
+
+  { id:'f-add-dir', cat:'cli', name:'--add-dir',
+    desc:'Add additional working directories for Claude to read and edit files.',
+    usage:'claude --add-dir <path>', example:'claude --add-dir ../shared-utils',
+    note:'Grants file access. Most .claude/ configuration is not discovered from these directories. Can be repeated.',
+    args:'<path>' },
+
+  // ── KEYBOARD SHORTCUTS ─────────────────────────────────────────────────────
+  { id:'k-ctrl-c', cat:'key', name:'Ctrl+C',
+    desc:'Cancel the current operation or interrupt Claude mid-response.',
+    usage:'During an active operation', example:'While Claude is generating or a tool is running',
+    note:'Sends SIGINT. Stops generation or tool execution immediately. Press twice at an empty prompt to exit.' },
+
+  { id:'k-ctrl-l', cat:'key', name:'Ctrl+L',
+    desc:'Clear the terminal screen while preserving conversation history.',
+    usage:'Any time', example:'When the screen is cluttered',
+    note:'Clears only visual output. Conversation context is unaffected. Use /clear to actually delete history.' },
+
+  { id:'k-ctrl-r', cat:'key', name:'Ctrl+R',
+    desc:'Reverse-search through previous prompts.',
+    usage:'At the input prompt', example:'To re-run a previous complex prompt',
+    note:'Activates incremental history search. Type to match, Enter to run, Ctrl+R again to cycle.' },
+
+  { id:'k-shift-tab', cat:'key', name:'Shift+Tab',
+    desc:'Cycle through permission modes: default → acceptEdits → plan → auto → bypassPermissions.',
+    usage:'At the input prompt', example:'To switch to plan mode mid-session',
+    note:'The permission mode shown on the prompt bar changes. Use --permission-mode to start in a specific mode.' },
+
+  { id:'k-escape', cat:'key', name:'Escape',
+    desc:'Cancel current input or exit a menu.',
+    usage:'While typing or in a menu', example:'To discard a partially typed prompt',
+    note:'Clears the input field without sending. In vim mode, switches from insert to normal mode.' },
+
+  { id:'k-arrows', cat:'key', name:'&#x2191; / &#x2193; Arrows',
+    desc:'Navigate through input history.',
+    usage:'At an empty prompt', example:'To repeat or edit a previous prompt',
+    note:'Up moves back in history, Down moves forward.' },
+
+  { id:'k-tab', cat:'key', name:'Tab',
+    desc:'Autocomplete slash commands, file paths, and model names.',
+    usage:'While typing a command or path', example:'Type /co then Tab → /compact',
+    note:'Press repeatedly to cycle through multiple matches.' },
+
+  { id:'k-enter', cat:'key', name:'Enter',
+    desc:'Submit your message to Claude.',
+    usage:'After typing your prompt', example:'To send any prompt',
+    note:'Submits the current input. Use Shift+Enter to insert a newline.' },
+
+  { id:'k-shift-enter', cat:'key', name:'Shift+Enter',
+    desc:'Insert a newline without submitting — for multi-line prompts.',
+    usage:'Inside the input field', example:'For prompts spanning multiple paragraphs',
+    note:'Adds a line break. The message only sends when you press Enter alone.' },
+
+  // ── SPECIAL SYNTAX & FILES ─────────────────────────────────────────────────
+  { id:'s-bang', cat:'special', name:'! shell prefix',
+    desc:'Execute a shell command directly, bypassing Claude.',
+    usage:'! <command>', example:'! ls -la, ! git log --oneline -5',
+    note:'Prefixing input with ! runs it as a raw shell command. Output appears in the terminal but is NOT added to context.' },
+
+  { id:'s-hash', cat:'special', name:'# note prefix',
+    desc:'Add a private note to the transcript without triggering Claude.',
+    usage:'# <text>', example:'# TODO: revisit auth flow tomorrow',
+    note:'Visible in your session transcript but does not prompt Claude for a response.' },
+
+  { id:'s-claude-md', cat:'special', name:'CLAUDE.md',
+    desc:'Project instruction file read automatically by Claude at session start.',
+    usage:'Place in project root or any parent directory', example:'./CLAUDE.md, ~/.claude/CLAUDE.md',
+    note:'Define coding standards, architecture notes, team conventions. Multiple CLAUDE.md files in parent directories are all loaded. Create with /init.' },
+
+  { id:'s-settings', cat:'special', name:'settings.json',
+    desc:'Configuration file for permissions, hooks, env vars, and behaviour.',
+    usage:'.claude/settings.json (project) or ~/.claude/settings.json (global)', example:'.claude/settings.json',
+    note:'Project settings override global. Controls tool allow/deny lists, lifecycle hooks, MCP servers, environment variables.' },
+
+  { id:'s-hooks', cat:'special', name:'Hooks',
+    desc:'Shell commands that run automatically on Claude Code lifecycle events.',
+    usage:'Defined in settings.json under "hooks"', example:'PreToolUse, PostToolUse, SessionStart, Stop, UserPromptSubmit',
+    note:'Execute at key moments — before/after tool calls, session start/stop, prompt submission. Used for linting, logging, notifications, guardrails.' },
+
+  { id:'s-mcp', cat:'special', name:'MCP Servers',
+    desc:'Model Context Protocol servers that extend Claude with custom tools, resources, and prompts.',
+    usage:'claude mcp add <name> <command>', example:'claude mcp add my-server node server.js',
+    note:'MCP prompts appear as /mcp__<server>__<prompt> commands. Manage with: claude mcp add / remove / list / get.' },
+
+  { id:'s-api-key', cat:'special', name:'ANTHROPIC_API_KEY',
+    desc:'Environment variable for API key authentication.',
+    usage:'export ANTHROPIC_API_KEY="sk-ant-..."', example:'ANTHROPIC_API_KEY=sk-ant-... claude -p "..."',
+    note:'Authenticate without /login. Takes precedence over stored credentials. Essential for CI/CD.' },
+
+  { id:'s-worktree', cat:'special', name:'Git Worktrees',
+    desc:'Isolated git working copies used by agents for parallel file operations without conflicts.',
+    usage:'claude -w <name>', example:'claude -w feature-auth --tmux',
+    note:'Created at <repo>/.claude/worktrees/<name>. Combine with --tmux for side-by-side terminal panes. /batch uses worktrees automatically for large changes.' },
+
+  { id:'s-skills-dir', cat:'special', name:'Skills Directory',
+    desc:'Directory where custom skills (slash commands) are defined.',
+    usage:'~/.claude/skills/<name>/SKILL.md (personal) or .claude/skills/<name>/SKILL.md (project)', example:'.claude/skills/deploy/SKILL.md → /deploy',
+    note:'Skills load lazily — body only when invoked. Supports frontmatter for invocation control, allowed-tools, effort level, and subagent context.' },
+
+  { id:'s-output-styles', cat:'special', name:'Output Styles',
+    desc:'Named personas that change how Claude responds — tone, format, verbosity.',
+    usage:'~/.claude/output-styles/ or .claude/output-styles/', example:'claude-output-styles',
+    note:'Configure with /config → Output style. Persist across sessions. Great for switching between concise debug mode and explanatory teaching mode.' },
+];
+
+// ── Category metadata ─────────────────────────────────────────────────────────
+var CATS = [
+  { id:'slash',   label:'Slash Commands',        hint:'type / inside Claude Code' },
+  { id:'subcmd',  label:'CLI Sub-commands',       hint:'run from your shell' },
+  { id:'cli',     label:'CLI Flags',              hint:'pass when launching claude' },
+  { id:'key',     label:'Keyboard Shortcuts',     hint:'active in interactive sessions' },
+  { id:'special', label:'Special Syntax & Files', hint:'prefixes, config & environment' },
+];
+
+function tagLabel(cat) {
+  var m = { slash:'/ cmd', subcmd:'sub-cmd', cli:'flag', key:'shortcut', special:'special' };
+  return m[cat] || cat;
+}
+
+// ── Build DOM ─────────────────────────────────────────────────────────────────
+var mainEl = document.getElementById('main');
+var noResults = document.getElementById('no-results');
+var cardDelay = 0;
+
+document.getElementById('total-badge').textContent = COMMANDS.length + ' entries';
+
+CATS.forEach(function(cat) {
+  var cmds = COMMANDS.filter(function(c){ return c.cat === cat.id; });
+  var section = document.createElement('div');
+  section.className = 'cat-section';
+  section.dataset.cat = cat.id;
+  section.innerHTML =
+    '<div class="cat-header">' +
+      '<span class="cat-name">' + cat.label + '</span>' +
+      '<span class="cat-hint">' + cat.hint + '</span>' +
+      '<span class="cat-count" id="cat-count-' + cat.id + '">' + cmds.length + '</span>' +
+    '</div>' +
+    '<div class="cmd-grid" id="grid-' + cat.id + '"></div>';
+  mainEl.insertBefore(section, noResults);
+
+  var grid = document.getElementById('grid-' + cat.id);
+
+  cmds.forEach(function(cmd) {
+    cardDelay += 25;
+    var card = document.createElement('div');
+    card.className = 'cmd-card';
+    card.dataset.id = cmd.id;
+    card.dataset.cat = cmd.cat;
+    card.dataset.q = (cmd.name + ' ' + cmd.desc + ' ' + (cmd.note||'') + ' ' + (cmd.usage||'') + ' ' + (cmd.example||'')).toLowerCase();
+    card.style.animationDelay = Math.min(cardDelay, 1200) + 'ms';
+
+    var aliasHtml = cmd.aliases
+      ? cmd.aliases.map(function(a){ return '<code>' + esc(a) + '</code>'; }).join(' ')
+      : '';
+
+    var typeBadge = '';
+    if (cmd.type === 'skill')    typeBadge = '<span class="cmd-tag skill">skill</span>';
+    if (cmd.type === 'workflow') typeBadge = '<span class="cmd-tag workflow">workflow</span>';
+
+    var detailsHtml =
+      (cmd.note ? '<p class="detail-note">' + cmd.note + '</p>' : '') +
+      row('usage',   cmd.usage   ? '<code>' + cmd.usage + '</code>' : '') +
+      row('example', cmd.example ? '<code>' + cmd.example + '</code>' : '') +
+      (cmd.args && cmd.args !== 'n/a' && cmd.args !== 'none' ? row('args', esc(cmd.args)) : '') +
+      (aliasHtml ? row('aliases', aliasHtml) : '');
+
+    card.innerHTML =
+      '<div class="card-top">' +
+        '<div class="cmd-name">' + cmd.name + '</div>' +
+        '<div class="badge-row">' +
+          typeBadge +
+          '<span class="cmd-tag ' + cmd.cat + '">' + tagLabel(cmd.cat) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cmd-desc">' + esc(cmd.desc) + '</div>' +
+      '<div class="cmd-details" aria-hidden="true">' +
+        '<div class="cmd-details-inner">' +
+          '<div class="details-border">' + detailsHtml + '</div>' +
+          '<div class="card-actions">' +
+            '<button class="copy-btn" data-copy="' + escAttr(cmd.name) + '">' +
+              '<span>copy</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="expand-icon" aria-hidden="true"></div>';
+
+    card.addEventListener('click', function(e) {
+      if (e.target.closest('.copy-btn')) return;
+      var wasExpanded = card.classList.contains('expanded');
+      grid.querySelectorAll('.cmd-card.expanded').forEach(function(c){ c.classList.remove('expanded'); });
+      if (!wasExpanded) card.classList.add('expanded');
+    });
+
+    card.querySelector('.copy-btn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      var btn = e.currentTarget;
+      var text = btn.dataset.copy;
+      var span = btn.querySelector('span');
+      function showCopied() {
+        btn.classList.add('copied'); span.textContent = 'copied!';
+        setTimeout(function(){ btn.classList.remove('copied'); span.textContent = 'copy'; }, 2000);
+      }
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(fallback);
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch(ex) {}
+        document.body.removeChild(ta); showCopied();
+      }
+    });
+
+    grid.appendChild(card);
+  });
+});
+
+function row(label, valueHtml) {
+  if (!valueHtml) return '';
+  return '<div class="detail-row"><span class="detail-label">' + label + '</span><span class="detail-value">' + valueHtml + '</span></div>';
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function escAttr(s) { return String(s).replace(/"/g,'&quot;'); }
+
+// ── Search & Filter ───────────────────────────────────────────────────────────
+var activeFilter = 'all', query = '';
+
+function applyFilters() {
+  var cards = document.querySelectorAll('.cmd-card');
+  var visible = 0;
+  cards.forEach(function(card) {
+    var matchesCat = activeFilter === 'all' || card.dataset.cat === activeFilter;
+    var matchesQ   = !query || card.dataset.q.includes(query);
+    var show = matchesCat && matchesQ;
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  CATS.forEach(function(cat) {
+    var sec = document.querySelector('.cat-section[data-cat="' + cat.id + '"]');
+    var shown = Array.from(sec.querySelectorAll('.cmd-card')).filter(function(c){ return !c.classList.contains('hidden'); }).length;
+    sec.classList.toggle('empty', shown === 0);
+    document.getElementById('cat-count-' + cat.id).textContent = shown;
+  });
+  noResults.classList.toggle('visible', visible === 0);
+  document.getElementById('result-count').textContent =
+    visible === COMMANDS.length ? COMMANDS.length + ' entries' : visible + ' / ' + COMMANDS.length;
+}
+
+document.getElementById('result-count').textContent = COMMANDS.length + ' entries';
+
+document.getElementById('search').addEventListener('input', function(e) {
+  query = e.target.value.toLowerCase().trim();
+  applyFilters();
+});
+
+document.querySelectorAll('.filter-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    applyFilters();
+  });
+});
+
+document.addEventListener('keydown', function(e) {
+  var search = document.getElementById('search');
+  if (e.key === '/' && document.activeElement !== search && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault(); search.focus(); search.select();
+  }
+  if (e.key === 'Escape' && document.activeElement === search) {
+    search.blur(); search.value = ''; query = ''; applyFilters();
+  }
+});
+</script>
+</body>
+</html>
